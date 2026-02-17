@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Head of AI">
+<meta name="theme-color" content="#0f1f3d">
+<title>Head of AI — Development Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #0f1f3d;
+    --ink:     #1a2e52;
+    --steel:   #2d4a7a;
+    --sky:     #4a8fca;
+    --mist:    #c8dff5;
+    --fog:     #e8f2fc;
+    --chalk:   #f5f8fd;
+    --white:   #ffffff;
+    --tech:    #16a34a;
+    --tech-bg: #dcfce7;
+    --strat:   #2563eb;
+    --strat-bg:#dbeafe;
+    --amber:   #d97706;
+    --amber-bg:#fef3c7;
+    --red:     #dc2626;
+    --text:    #1e293b;
+    --muted:   #64748b;
+    --border:  #cbd5e1;
+    --shadow:  0 4px 24px rgba(15,31,61,0.10);
+    --shadow-lg: 0 12px 40px rgba(15,31,61,0.15);
+    --r:       12px;
+    --r-sm:    8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--chalk);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── SIDEBAR ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--navy);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .sidebar-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .overall-progress {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-bar-outer {
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sky), #7dd3fc);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  .phase-group { padding: 12px 0; }
+
+  .phase-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    padding: 4px 20px 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.06); }
+
+  .nav-item.active {
+    background: rgba(74,143,202,0.18);
+    border-left-color: var(--sky);
+  }
+
+  .nav-month-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    width: 22px;
+    flex-shrink: 0;
+  }
+
+  .nav-month-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-item.active .nav-month-label { color: var(--white); font-weight: 600; }
+
+  .nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    flex-shrink: 0;
+  }
+
+  .nav-dot.done { background: var(--tech); }
+  .nav-dot.active-month { background: var(--sky); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 36px 40px;
+    max-width: 1020px;
+  }
+
+  /* ── DASHBOARD ── */
+  .dashboard { display: none; }
+  .dashboard.visible { display: block; }
+
+  .dash-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+
+  .dash-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--r);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--border);
+  }
+
+  .stat-card.tech { border-top-color: var(--tech); }
+  .stat-card.strat { border-top-color: var(--strat); }
+  .stat-card.total { border-top-color: var(--navy); }
+  .stat-card.check { border-top-color: var(--amber); }
+
+  .stat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  .phase-overview {
+    background: var(--white);
+    border-radius: var(--r);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .phase-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .phase-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    width: 200px;
+    flex-shrink: 0;
+  }
+
+  .phase-bar-outer {
+    flex: 1;
+    height: 8px;
+    background: var(--fog);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .phase-bar-inner {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  .phase-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+  }
+
+  /* ── MONTH VIEW ── */
+  .month-view { display: none; }
+  .month-view.visible { display: block; }
+
+  .month-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 20px;
+  }
+
+  .month-title-block {}
+
+  .month-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sky);
+    margin-bottom: 4px;
+  }
+
+  .month-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+
+  .month-phase {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--fog);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .month-status-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .status-select {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    cursor: pointer;
+    outline: none;
+    color: var(--text);
+  }
+
+  .status-select.not-started { border-color: var(--border); color: var(--muted); }
+  .status-select.in-progress { border-color: var(--sky); color: var(--sky); background: #f0f8ff; }
+  .status-select.complete    { border-color: var(--tech); color: var(--tech); background: #f0fdf4; }
+
+  /* ── CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--r);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .card.full { grid-column: 1 / -1; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--fog);
+  }
+
+  .card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .card-icon.tech { background: var(--tech-bg); }
+  .card-icon.strat { background: var(--strat-bg); }
+  .card-icon.deliverable { background: #fdf4ff; }
+  .card-icon.time { background: var(--amber-bg); }
+  .card-icon.notes { background: var(--fog); }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+
+  /* Resources */
+  .resource-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .resource-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    background: var(--chalk);
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s;
+  }
+
+  .resource-item:hover { border-color: var(--sky); }
+
+  .resource-check {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: all 0.15s;
+    background: var(--white);
+  }
+
+  .resource-check.checked {
+    background: var(--tech);
+    border-color: var(--tech);
+    color: white;
+  }
+
+  .resource-check.checked::after { content: '✓'; font-size: 12px; font-weight: 700; }
+
+  .resource-body { flex: 1; min-width: 0; }
+
+  .resource-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+
+  .resource-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .resource-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .resource-tag.dc   { background: #fce7f3; color: #be185d; }
+  .resource-tag.co   { background: #ede9fe; color: #7c3aed; }
+  .resource-tag.fa   { background: #fed7aa; color: #c2410c; }
+  .resource-tag.hf   { background: #fef9c3; color: #a16207; }
+  .resource-tag.yt   { background: #fee2e2; color: #b91c1c; }
+  .resource-tag.doc  { background: #dbeafe; color: #1d4ed8; }
+  .resource-tag.book { background: #dcfce7; color: #15803d; }
+  .resource-tag.ext  { background: #f1f5f9; color: #475569; }
+
+  .resource-link {
+    font-size: 11px;
+    color: var(--sky);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 4px;
+  }
+
+  .resource-link:hover { text-decoration: underline; }
+  .resource-hrs { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--amber); font-weight: 600; }
+
+  /* Actions */
+  .action-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    background: var(--chalk);
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+  }
+
+  .action-check {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: all 0.15s;
+    background: var(--white);
+  }
+
+  .action-check.checked {
+    background: var(--strat);
+    border-color: var(--strat);
+    color: white;
+  }
+
+  .action-check.checked::after { content: '✓'; font-size: 11px; font-weight: 700; }
+  .action-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .action-text.done { text-decoration: line-through; color: var(--muted); }
+
+  /* Deliverable */
+  .deliverable-box {
+    background: #fdf4ff;
+    border: 1px solid #e9d5ff;
+    border-radius: var(--r-sm);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .deliverable-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #9333ea;
+    margin-bottom: 4px;
+  }
+
+  .deliverable-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+  .criteria-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .criteria-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .criteria-item::before {
+    content: '◆';
+    font-size: 8px;
+    color: #9333ea;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  /* Time tracker */
+  .time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .time-box {
+    background: var(--chalk);
+    border-radius: var(--r-sm);
+    padding: 12px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .time-box-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+
+  .time-input {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--navy);
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    outline: none;
+  }
+
+  .time-unit { font-size: 11px; color: var(--muted); }
+
+  .time-bar-wrap { margin-top: 10px; }
+  .time-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+  .time-bar-outer-sm {
+    height: 6px;
+    background: var(--fog);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .time-bar-inner-sm {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--sky), #7dd3fc);
+    transition: width 0.3s;
+  }
+
+  /* Notes */
+  .notes-textarea {
+    width: 100%;
+    min-height: 100px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--chalk);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 12px 14px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .notes-textarea:focus { border-color: var(--sky); }
+
+  /* Checkpoint */
+  .checkpoint-banner {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 1px solid #f59e0b;
+    border-radius: var(--r);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .checkpoint-icon { font-size: 20px; flex-shrink: 0; }
+  .checkpoint-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--amber); margin-bottom: 4px; }
+  .checkpoint-text { font-size: 13px; color: #92400e; line-height: 1.5; }
+
+  /* Nav buttons */
+  .month-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--white);
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    transition: all 0.15s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .nav-btn:hover { background: var(--fog); border-color: var(--sky); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .save-indicator {
+    font-size: 11px;
+    color: var(--tech);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .save-indicator.show { opacity: 1; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  @media (max-width: 900px) {
+    .sidebar { width: 220px; min-width: 220px; }
+    .main { padding: 24px 20px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── MOBILE / iOS ── */
+  @media (max-width: 640px) {
+    .layout { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      min-width: unset;
+      height: auto;
+      position: relative;
+      flex-direction: row;
+      flex-wrap: wrap;
+      overflow-x: auto;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .sidebar-header { padding: 16px; flex: 0 0 auto; }
+    .sidebar-logo { font-size: 15px; }
+    .sidebar-sub { display: none; }
+    .overall-progress { flex: 0 0 160px; padding: 16px 12px; }
+    #nav-list { display: flex; flex: 1; overflow-x: auto; padding: 8px 0; gap: 0; }
+    .phase-group { display: flex; align-items: center; gap: 0; padding: 0; flex-shrink: 0; }
+    .phase-label { display: none; }
+    .nav-item { padding: 8px 10px; border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .nav-item.active { border-bottom-color: var(--sky); border-left: none; }
+    .nav-dot { display: none; }
+    .main { padding: 16px 14px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+    .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-val { font-size: 26px; }
+    .month-header { flex-direction: column; gap: 12px; }
+    .month-status-block { align-items: flex-start; flex-direction: row; }
+    .time-grid { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .card { padding: 16px; }
+    .month-nav { flex-wrap: wrap; gap: 8px; }
+  }
+
+  /* ── EXPORT/IMPORT BAR ── */
+  .toolbar {
+    background: var(--ink);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+  .toolbar-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    flex: 1;
+  }
+  .toolbar-btn {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toolbar-btn:hover { background: rgba(255,255,255,0.14); color: white; }
+  .toolbar-btn.danger { border-color: rgba(220,38,38,0.4); color: #fca5a5; }
+  .toolbar-btn.danger:hover { background: rgba(220,38,38,0.15); }
+
+  @media (max-width: 640px) {
+    .toolbar { padding: 8px 12px; }
+    .toolbar-label { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- TOOLBAR -->
+  <div style="position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:8px;background:var(--ink);padding:8px 16px;border-bottom:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;">
+    <span class="toolbar-label">Head of AI Tracker · Amor Perez</span>
+    <button class="toolbar-btn" onclick="exportData()" title="Download your progress as a JSON backup">⬇ Export</button>
+    <label class="toolbar-btn" style="cursor:pointer" title="Restore from a previous export">
+      ⬆ Import<input type="file" accept=".json" onchange="importData(event)" style="display:none">
+    </label>
+    <button class="toolbar-btn danger" onclick="resetData()" title="Wipe all progress and start fresh">↺ Reset</button>
+    <span id="save-toast" style="font-size:11px;color:#86efac;opacity:0;transition:opacity 0.3s;margin-left:4px">✓ Saved</span>
+  </div>
+
+  <!-- push content below fixed toolbar -->
+  <div style="height:40px;flex-shrink:0;width:100%"></div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">Head of AI<br>Development Plan</div>
+      <div class="sidebar-sub">Amor Perez · 18 Months</div>
+    </div>
+    <div class="overall-progress">
+      <div class="progress-label">
+        <span>Overall Progress</span>
+        <span id="overall-pct">0%</span>
+      </div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="overall-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div id="nav-list"></div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+
+    <!-- DASHBOARD -->
+    <div class="dashboard visible" id="dashboard">
+      <div class="dash-title">Good morning, Amor.</div>
+      <div class="dash-subtitle" id="dash-date">Loading...</div>
+
+      <div class="stat-grid">
+        <div class="stat-card total">
+          <div class="stat-val" id="stat-months">0</div>
+          <div class="stat-label">Months complete</div>
+        </div>
+        <div class="stat-card tech">
+          <div class="stat-val" id="stat-resources">0</div>
+          <div class="stat-label">Resources completed</div>
+        </div>
+        <div class="stat-card strat">
+          <div class="stat-val" id="stat-actions">0</div>
+          <div class="stat-label">Strategic actions done</div>
+        </div>
+        <div class="stat-card check">
+          <div class="stat-val" id="stat-hrs">0</div>
+          <div class="stat-label">Hours logged</div>
+        </div>
+      </div>
+
+      <div class="phase-overview">
+        <div class="section-title">Progress by Phase</div>
+        <div id="phase-bars"></div>
+      </div>
+
+      <div class="phase-overview">
+        <div class="section-title">Current Month</div>
+        <div id="current-month-preview"></div>
+      </div>
+    </div>
+
+    <!-- MONTH VIEWS (injected by JS) -->
+    <div id="month-views"></div>
+
+  </main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════
+const PHASES = [
+  { name: "Phase 1: Foundations",       months: [1,2,3,4],     color: "#0ea5e9" },
+  { name: "Phase 2: Specialisation",    months: [5,6,7,8,9],   color: "#8b5cf6" },
+  { name: "Phase 3: Leadership",        months: [10,11,12],    color: "#f59e0b" },
+  { name: "Phase 4: Positioning",       months: [13,14,15,16,17,18], color: "#10b981" },
+];
+
+const MONTHS = [
+  {
+    m: 1, title: "PyTorch Fundamentals",
+    phase: "Phase 1: Foundations",
+    techSummary: "Neural network fundamentals, backpropagation, gradient descent, PyTorch basics.",
+    stratSummary: "Map Ofcom's AI landscape. Identify where AI is/could be used. Read EU AI Act summary.",
+    resources: [
+      { name: "Introduction to Deep Learning with PyTorch", platform: "dc", url: "https://app.datacamp.com/learn/courses/introduction-to-deep-learning-with-pytorch", hrs: 4 },
+      { name: "Practical Deep Learning Part 1 — Lessons 1–2", platform: "fa", url: "https://course.fast.ai", hrs: 3 },
+      { name: "PyTorch Official Tutorials", platform: "doc", url: "https://pytorch.org/tutorials/beginner/basics/intro.html", hrs: 2 },
+      { name: "EU AI Act — Summary for Practitioners (Ada Lovelace Institute)", platform: "ext", url: "https://www.adalovelaceinstitute.org/resource/eu-ai-act-summary/", hrs: 1 },
+    ],
+    actions: [
+      "Map Ofcom's current AI use across directorates — produce a 1-page internal landscape memo",
+      "Set up GitHub repo 'head-of-ai-portfolio' — this repo will grow across all 18 months",
+      "Subscribe to AI Now Institute and Ada Lovelace Institute newsletters",
+      "Schedule 5 hrs/week learning blocks in your calendar for the full 18 months",
+      "Read EU AI Act summary and note 3 implications for Ofcom's regulatory remit",
+    ],
+    deliverable: "GitHub repo with neural net from scratch (NumPy + PyTorch) + 1-page internal Ofcom AI landscape memo",
+    criteria: [
+      "Can explain gradient descent and backpropagation to a non-technical colleague",
+      "Successfully trains MNIST classifier to >95% accuracy",
+      "Ofcom AI landscape memo shared with at least one senior colleague",
+    ],
+    targetHrs: 20,
+    checkpoint: null,
+  },
+  {
+    m: 2, title: "CNNs & Transfer Learning",
+    phase: "Phase 1: Foundations",
+    techSummary: "Convolutional layers, pooling, CNN architectures, transfer learning with ResNet/EfficientNet, data augmentation.",
+    stratSummary: "Study Head of AI / CAO job descriptions weekly. Map the gap. Begin LinkedIn presence.",
+    resources: [
+      { name: "Intermediate Deep Learning with PyTorch", platform: "dc", url: "https://app.datacamp.com/learn/courses/intermediate-deep-learning-with-pytorch", hrs: 4 },
+      { name: "Practical Deep Learning Part 1 — Lessons 3–4", platform: "fa", url: "https://course.fast.ai", hrs: 3 },
+      { name: "CNN Explainer (Visual)", platform: "ext", url: "https://poloclub.github.io/cnn-explainer/", hrs: 1 },
+      { name: "torchvision Documentation", platform: "doc", url: "https://pytorch.org/vision/stable/index.html", hrs: 1 },
+    ],
+    actions: [
+      "Study 2–3 Head of AI / Director of AI job descriptions — note recurring requirements",
+      "Document the gap between current role and target role in one clear table",
+      "Publish first LinkedIn post: 'AI in regulatory contexts — what I'm learning' (250 words minimum)",
+      "Build content moderation binary classifier as Month 2 portfolio project",
+      "Connect with 3 people in AI governance or public sector AI on LinkedIn",
+    ],
+    deliverable: "Content moderation classifier (appropriate/inappropriate imagery) on GitHub + first LinkedIn post published",
+    criteria: [
+      "Model achieves 90%+ validation accuracy",
+      "Code is documented and reproducible in the portfolio repo",
+      "LinkedIn post published with at least 3 meaningful connections made",
+    ],
+    targetHrs: 20,
+    checkpoint: null,
+  },
+  {
+    m: 3, title: "RNNs, Embeddings & Tabular DL",
+    phase: "Phase 1: Foundations",
+    techSummary: "Sequence models, embedding layers, applying deep learning to tabular data. Compare neural nets vs gradient boosting.",
+    stratSummary: "Begin CDMP Data Management Fundamentals study. Join AI governance communities.",
+    resources: [
+      { name: "Practical Deep Learning Part 1 — Lessons 5–6", platform: "fa", url: "https://course.fast.ai", hrs: 4 },
+      { name: "Deep Learning Specialization — Course 1 (Andrew Ng)", platform: "co", url: "https://www.coursera.org/specializations/deep-learning", hrs: 4 },
+      { name: "DAMA-DMBOK (provided by Ofcom)", platform: "book", url: "https://www.dama.org/cpages/body-of-knowledge", hrs: 2 },
+      { name: "Manchester Data Science Meetup", platform: "ext", url: "https://www.meetup.com/manchester-data-science/", hrs: 2 },
+    ],
+    actions: [
+      "Create CDMP study plan — schedule exam for Month 5",
+      "Join Alan Turing Institute and Ada Lovelace Institute communities (newsletter + events)",
+      "Attend Manchester Data Science meetup (in-person or virtual)",
+      "Build 'Survey Response Prediction' project on Ofcom tabular data",
+      "Compare neural net vs gradient boosting performance — document findings on GitHub",
+    ],
+    deliverable: "Survey response prediction project (tabular deep learning) + CDMP study plan with exam booked",
+    criteria: [
+      "Completes Fast.ai Part 1 (all lessons executed)",
+      "Can articulate when to use deep learning vs traditional ML",
+      "CDMP exam date is confirmed and booked via Ofcom",
+      "Made at least one professional connection at meetup",
+    ],
+    targetHrs: 20,
+    checkpoint: null,
+  },
+  {
+    m: 4, title: "NLP Foundations & Transformers",
+    phase: "Phase 1: Foundations",
+    techSummary: "Tokenisation, word embeddings (Word2Vec, GloVe), Transformer architecture, self-attention. Fine-tune BERT for classification.",
+    stratSummary: "Write internal Ofcom position paper on AI in measurement programmes. Circulate for feedback.",
+    resources: [
+      { name: "Hugging Face NLP Course — Chapters 1–2", platform: "hf", url: "https://huggingface.co/learn/nlp-course/chapter1/1", hrs: 4 },
+      { name: "Working with Hugging Face (DataCamp)", platform: "dc", url: "https://app.datacamp.com/learn/courses/working-with-hugging-face", hrs: 3 },
+      { name: "'Attention Is All You Need' — Annotated version", platform: "ext", url: "https://nlp.seas.harvard.edu/annotated-transformer/", hrs: 2 },
+      { name: "Hugging Face Transformers Docs", platform: "doc", url: "https://huggingface.co/docs/transformers/index", hrs: 1 },
+    ],
+    actions: [
+      "Write internal position paper: 'How AI can strengthen Ofcom's Children's Online Measurement programme' (3–5 pages)",
+      "Circulate paper to one senior colleague — document feedback received",
+      "Build 'Search Intent Classifier' using BERT on children's search query data",
+      "Blog post draft: 'From Word2Vec to BERT — evolution of NLP embeddings'",
+    ],
+    deliverable: "BERT-based search intent classifier (children's queries) + internal Ofcom position paper drafted and circulated",
+    criteria: [
+      "BERT model fine-tuned and achieves better accuracy than previous clustering approaches",
+      "Can explain self-attention mechanism to a non-technical audience",
+      "Internal position paper received written or verbal feedback from a senior colleague",
+    ],
+    targetHrs: 20,
+    checkpoint: "CHECKPOINT: Can you explain gradient descent, transfer learning, and self-attention to a non-technical audience? Have you produced one strategic document (the position paper)? If no to either — pause and consolidate before Phase 2.",
+  },
+  {
+    m: 5, title: "LLM Fine-Tuning & Domain Adaptation",
+    phase: "Phase 2: Specialisation",
+    techSummary: "Fine-tuning strategies: full, LoRA, adapters. Evaluation metrics (F1, BLEU, ROUGE). Mixed precision training. Domain adaptation on Ofcom text data.",
+    stratSummary: "Complete CDMP exam. Track AI governance news weekly. Identify one external speaking opportunity.",
+    resources: [
+      { name: "Introduction to LLMs in Python (DataCamp)", platform: "dc", url: "https://app.datacamp.com/learn/courses/introduction-to-llms-in-python", hrs: 4 },
+      { name: "Hugging Face NLP Course — Chapters 3–4", platform: "hf", url: "https://huggingface.co/learn/nlp-course/chapter3/1", hrs: 3 },
+      { name: "Hugging Face PEFT Documentation", platform: "doc", url: "https://huggingface.co/docs/peft/index", hrs: 2 },
+      { name: "CDMP Data Management Fundamentals — Exam prep", platform: "book", url: "https://www.dama.org/cpages/cdmp-study-guide", hrs: 4 },
+    ],
+    actions: [
+      "Sit and pass CDMP Data Management Fundamentals exam (booked via Ofcom)",
+      "Set up personal AI governance news tracker — weekly 30-min reading slot",
+      "Follow AI Now Institute, Future of Life Institute, Centre for AI Safety",
+      "Identify one external speaking opportunity (conference, panel, podcast, or meetup talk)",
+      "Fine-tune a model on Ofcom-specific text corpus — document the domain adaptation process",
+    ],
+    deliverable: "Fine-tuned LLM on Ofcom domain text + CDMP certification achieved",
+    criteria: [
+      "CDMP exam passed and certificate received",
+      "LoRA fine-tuning implemented and documented on GitHub",
+      "At least one external speaking opportunity identified (not yet delivered — pipeline)",
+    ],
+    targetHrs: 22,
+    checkpoint: null,
+  },
+  {
+    m: 6, title: "RAG Systems & Knowledge Retrieval",
+    phase: "Phase 2: Specialisation",
+    techSummary: "Retrieval-Augmented Generation, vector databases (ChromaDB, FAISS), embedding pipelines, domain-specific knowledge retrieval systems.",
+    stratSummary: "Propose and lead a cross-functional AI initiative at Ofcom — AI working group or lunch-and-learn series.",
+    resources: [
+      { name: "Working with Llama 3 (DataCamp)", platform: "dc", url: "https://app.datacamp.com/learn/courses/working-with-llama", hrs: 3 },
+      { name: "Building RAG Applications (DeepLearning.AI)", platform: "ext", url: "https://www.deeplearning.ai/short-courses/building-and-evaluating-advanced-rag/", hrs: 2 },
+      { name: "ChromaDB Documentation", platform: "doc", url: "https://docs.trychroma.com", hrs: 2 },
+      { name: "LangChain RAG Tutorial", platform: "ext", url: "https://python.langchain.com/docs/tutorials/rag/", hrs: 2 },
+    ],
+    actions: [
+      "Formally propose an AI working group or lunch-and-learn series at Ofcom — get at least informal sign-off",
+      "Deliver first internal AI session (even informal — 30 minutes is enough)",
+      "Build RAG prototype for internal Ofcom knowledge retrieval (regulatory documents)",
+      "DataCamp Associate AI Engineer certification exam (included in Ofcom subscription)",
+    ],
+    deliverable: "RAG prototype for internal knowledge retrieval + evidence of leading an internal AI initiative (proposal or first session delivered)",
+    criteria: [
+      "RAG system retrieves relevant regulatory documents with measurable accuracy",
+      "Internal AI initiative has a name, a format, and at least one session delivered or scheduled",
+      "DataCamp Associate AI Engineer certification attempted",
+    ],
+    targetHrs: 22,
+    checkpoint: null,
+  },
+  {
+    m: 7, title: "MLOps Foundations",
+    phase: "Phase 2: Specialisation",
+    techSummary: "Experiment tracking with MLflow, model versioning, deployment basics (FastAPI), CI/CD for ML pipelines.",
+    stratSummary: "Develop personal AI governance framework for Ofcom: risk classification, bias audit checklist, EU AI Act alignment.",
+    resources: [
+      { name: "MLOps Concepts (DataCamp)", platform: "dc", url: "https://app.datacamp.com/learn/courses/mlops-concepts", hrs: 3 },
+      { name: "MLOps Zoomcamp (DataTalks.Club)", platform: "ext", url: "https://github.com/DataTalksClub/mlops-zoomcamp", hrs: 5 },
+      { name: "MLflow Documentation", platform: "doc", url: "https://mlflow.org/docs/latest/index.html", hrs: 2 },
+      { name: "EU AI Act — Full Text (Ofcom-relevant provisions)", platform: "ext", url: "https://artificialintelligenceact.eu", hrs: 2 },
+    ],
+    actions: [
+      "Integrate MLflow experiment tracking into at least one existing Ofcom project",
+      "Draft AI governance framework v1: risk classification for Ofcom AI use cases",
+      "Map Ofcom's Online Safety Act obligations to AI risk categories from EU AI Act",
+      "Build bias audit checklist for data used in children's measurement programmes",
+    ],
+    deliverable: "MLflow experiment tracking integrated into one live project + AI governance framework v1 (risk classification + bias checklist)",
+    criteria: [
+      "MLflow tracking runs reproducibly and documents at least 5 experiments",
+      "Governance framework covers Ofcom's 3 most significant AI use cases",
+      "EU AI Act provisions mapped to Ofcom regulatory duties",
+    ],
+    targetHrs: 22,
+    checkpoint: null,
+  },
+  {
+    m: 8, title: "Production Pipelines & Monitoring",
+    phase: "Phase 2: Specialisation",
+    techSummary: "CI/CD for ML, model monitoring, data drift detection, containerisation (Docker basics), Azure ML deployment.",
+    stratSummary: "Define SME AI services offering explicitly: problem, audience, pricing. Treat as a strategic product.",
+    resources: [
+      { name: "Machine Learning Engineering for Production — Coursera Specialization", platform: "co", url: "https://www.coursera.org/specializations/machine-learning-engineering-for-production-mlops", hrs: 5 },
+      { name: "Azure ML Documentation", platform: "doc", url: "https://learn.microsoft.com/en-us/azure/machine-learning", hrs: 3 },
+      { name: "MLOps Zoomcamp — Weeks 4–6", platform: "ext", url: "https://github.com/DataTalksClub/mlops-zoomcamp", hrs: 3 },
+    ],
+    actions: [
+      "Deploy a model endpoint (Azure ML or FastAPI on Azure) from an existing Ofcom project",
+      "Implement basic data drift detection on one production pipeline",
+      "Write SME AI services proposition: problem statement, target clients, delivery model, pricing",
+      "Share proposition with your wife (UX lead) — align on product-market fit",
+    ],
+    deliverable: "Deployed model with monitoring on Azure + SME AI services proposition document (1–2 pages)",
+    criteria: [
+      "Model deployment is live and monitored (not just local)",
+      "Data drift alert triggers correctly on synthetic drift injection",
+      "SME proposition reviewed and agreed with co-founder",
+    ],
+    targetHrs: 22,
+    checkpoint: null,
+  },
+  {
+    m: 9, title: "Advanced NLP at Scale",
+    phase: "Phase 2: Specialisation",
+    techSummary: "Multi-label classification, topic modelling at scale, evaluation frameworks for NLP. Apply to Online Nations data.",
+    stratSummary: "Deliver first external output: talk or published article on AI in public sector / children's online safety.",
+    resources: [
+      { name: "NLP with Classification and Vector Spaces (Coursera — DeepLearning.AI)", platform: "co", url: "https://www.coursera.org/learn/classification-vector-spaces-in-nlp", hrs: 4 },
+      { name: "BERTopic Documentation", platform: "doc", url: "https://maartengr.github.io/BERTopic/index.html", hrs: 2 },
+      { name: "Towards Data Science — NLP evaluation frameworks", platform: "ext", url: "https://towardsdatascience.com", hrs: 2 },
+      { name: "Kaggle — NLP competition datasets", platform: "ext", url: "https://www.kaggle.com/competitions?search=nlp", hrs: 3 },
+    ],
+    actions: [
+      "Apply advanced NLP (multi-label classification or topic modelling) to Online Nations data",
+      "Write and publish external article OR deliver external talk on AI in children's online safety",
+      "Submit to one NLP Kaggle competition for external benchmarking experience",
+      "Document full methodology — this becomes a portfolio case study",
+    ],
+    deliverable: "Advanced NLP pipeline on Online Nations data (documented case study) + first external publication or talk delivered",
+    criteria: [
+      "External output is live: article published or talk delivered",
+      "NLP pipeline improves on previous clustering approach (measured)",
+      "Case study written up and added to portfolio repo",
+    ],
+    targetHrs: 22,
+    checkpoint: "CHECKPOINT: Have you led something internally? Produced a governance framework? Published externally? These three things distinguish Head of AI from Senior DS. If any are missing, prioritise them before Phase 3.",
+  },
+  {
+    m: 10, title: "Multimodal Models",
+    phase: "Phase 3: Leadership & Visibility",
+    techSummary: "Vision-language models (CLIP, LLaVA), multimodal classification. Apply to video content categorisation for Ofcom.",
+    stratSummary: "Begin formal mentoring of a junior colleague. Build AI team management playbook.",
+    resources: [
+      { name: "CLIP Paper + Hugging Face multimodal models", platform: "hf", url: "https://huggingface.co/docs/transformers/model_doc/clip", hrs: 3 },
+      { name: "Generative AI with LLMs (Coursera — DeepLearning.AI)", platform: "co", url: "https://www.coursera.org/learn/generative-ai-with-llms", hrs: 4 },
+      { name: "YouTube: Andrej Karpathy — Multimodal AI lectures", platform: "yt", url: "https://www.youtube.com/@AndrejKarpathy", hrs: 2 },
+    ],
+    actions: [
+      "Formally propose mentoring relationship with a junior colleague at Ofcom",
+      "Run first mentoring session — document what you learn from teaching",
+      "Start 'AI Team Management Playbook' document: hiring, onboarding, culture, governance",
+      "Build video content categorisation prototype using vision-language model",
+    ],
+    deliverable: "Video content categorisation prototype (Ofcom use case) + mentoring relationship established + playbook started",
+    criteria: [
+      "Multimodal model classifies video content with measurable accuracy",
+      "Mentoring session delivered and documented",
+      "Playbook has at least 3 sections drafted",
+    ],
+    targetHrs: 20,
+    checkpoint: null,
+  },
+  {
+    m: 11, title: "Agentic AI Systems",
+    phase: "Phase 3: Leadership & Visibility",
+    techSummary: "Tool use, planning, multi-step reasoning with LLMs. Agent frameworks (LangChain, LlamaIndex). Apply to SME restaurant chatbot.",
+    stratSummary: "Map Head of AI market in UK public sector and regulated industries. Identify 5 target organisations. Begin relationship building.",
+    resources: [
+      { name: "LangChain Documentation — Agents", platform: "doc", url: "https://python.langchain.com/docs/how_to/agent_executor/", hrs: 3 },
+      { name: "Building Agentic AI Apps (DeepLearning.AI)", platform: "ext", url: "https://www.deeplearning.ai/short-courses/ai-agents-in-langgraph/", hrs: 2 },
+      { name: "LlamaIndex Documentation", platform: "doc", url: "https://docs.llamaindex.ai", hrs: 2 },
+    ],
+    actions: [
+      "Research Head of AI / Director of AI roles in UK public sector and regulated industries",
+      "Identify 5 target organisations — map key people (not for applications yet, for relationships)",
+      "Begin building relationships: comment meaningfully on their LinkedIn posts, attend their events",
+      "Build agentic prototype for SME restaurant reservation chatbot",
+    ],
+    deliverable: "Agentic prototype for restaurant reservation system + target organisation map with relationship-building plan",
+    criteria: [
+      "Chatbot handles multi-turn reservation flow end-to-end",
+      "5 target organisations identified with named contacts",
+      "At least 2 meaningful interactions with people at target organisations",
+    ],
+    targetHrs: 20,
+    checkpoint: null,
+  },
+  {
+    m: 12, title: "Responsible AI & Bias Auditing",
+    phase: "Phase 3: Leadership & Visibility",
+    techSummary: "Bias detection, fairness metrics, explainability (SHAP, LIME). Apply bias audit to children's data Ofcom projects.",
+    stratSummary: "Deliver second external output. Apply your psychology background explicitly — measurement validity, cognitive bias in AI evaluation.",
+    resources: [
+      { name: "SHAP Documentation", platform: "doc", url: "https://shap.readthedocs.io", hrs: 2 },
+      { name: "Fairlearn Documentation (Microsoft)", platform: "doc", url: "https://fairlearn.org", hrs: 2 },
+      { name: "AI Fairness 360 (IBM)", platform: "ext", url: "https://aif360.readthedocs.io", hrs: 2 },
+      { name: "Hugging Face PEFT + Fine-tuning (refresh)", platform: "hf", url: "https://huggingface.co/docs/peft/index", hrs: 2 },
+    ],
+    actions: [
+      "Conduct formal bias audit on at least one existing Ofcom ML model — document findings",
+      "Write second external output: specifically apply psychology background — 'Human factors in AI evaluation' or 'Measurement validity in AI-assessed children's data'",
+      "Update governance framework with bias audit methodology",
+      "12-month midpoint review: reassess the plan, update months 13–18 based on what's changed",
+    ],
+    deliverable: "Bias audit report on Ofcom model + second external publication or talk delivered",
+    criteria: [
+      "Bias audit covers at least 3 fairness metrics and makes concrete recommendations",
+      "External output explicitly uses psychology / research methodology background",
+      "Midpoint review completed — months 13–18 updated if needed",
+    ],
+    targetHrs: 20,
+    checkpoint: "CHECKPOINT (Month 12 — Midpoint): Reassess everything. What has changed in the AI landscape? Where are you ahead or behind? Update months 13–18 now. Key questions: Have you led something? Published twice externally? Do you have a governance framework? Is your portfolio taking shape?",
+  },
+  {
+    m: 13, title: "AI Strategy & Economics",
+    phase: "Phase 4: Positioning for Head of AI",
+    techSummary: "AI ROI frameworks, build/buy/partner decisions, vendor assessment, AI investment prioritisation. Mastering DAX (Ofcom-funded).",
+    stratSummary: "Build your Head of AI portfolio — a strategic narrative, not a CV. Curate all 12 months of work into a coherent story.",
+    resources: [
+      { name: "Mastering DAX Video Course (SQLBI — Ofcom funded)", platform: "ext", url: "https://www.sqlbi.com/p/mastering-dax-video-course/", hrs: 6 },
+      { name: "The Definitive Guide to DAX (SQLBI — you own it)", platform: "book", url: "https://www.sqlbi.com/books/the-definitive-guide-to-dax-2nd-edition/", hrs: 3 },
+      { name: "AI Strategy for Business Leaders (Coursera)", platform: "co", url: "https://www.coursera.org/learn/ai-strategy", hrs: 3 },
+    ],
+    actions: [
+      "Complete Mastering DAX course (Ofcom funded)",
+      "Create Head of AI portfolio structure: 5–7 sections showing vision, governance, technical depth, leadership, external presence",
+      "Build practical AI ROI framework (reusable tool for evaluating AI investments)",
+      "Write portfolio narrative statement: who you are, where you're going, why now",
+    ],
+    deliverable: "AI ROI evaluation framework (practical, reusable tool) + Head of AI portfolio v1 (structure + narrative drafted)",
+    criteria: [
+      "Mastering DAX course completed",
+      "Portfolio covers all six Head of AI competencies from the development plan",
+      "ROI framework tested against a real or hypothetical Ofcom AI investment decision",
+    ],
+    targetHrs: 22,
+    checkpoint: null,
+  },
+  {
+    m: 14, title: "AI Programme Management",
+    phase: "Phase 4: Positioning for Head of AI",
+    techSummary: "AI roadmapping, stakeholder communication, resource planning for AI teams, OKR frameworks for AI functions.",
+    stratSummary: "Seek internal stretch assignment at Ofcom with budget or team responsibility. If unavailable, create one via SME work.",
+    resources: [
+      { name: "AI Product Management (Coursera — Duke University)", platform: "co", url: "https://www.coursera.org/learn/ai-product-management-duke", hrs: 4 },
+      { name: "Made With ML — Production ML", platform: "ext", url: "https://madewithml.com", hrs: 2 },
+      { name: "AI Roadmapping frameworks (IASA, AI-specific OKRs)", platform: "ext", url: "https://iasaglobal.org", hrs: 2 },
+    ],
+    actions: [
+      "Propose and secure a stretch assignment at Ofcom — AI project lead, budget holder, or team lead",
+      "Build AI programme roadmap template (reusable across organisations)",
+      "Draft AI function OKRs for a hypothetical 'Ofcom AI Office' — this is interview material",
+      "Deliver third internal AI session or knowledge-sharing event",
+    ],
+    deliverable: "AI programme roadmap template + OKR framework for AI function + evidence of stretch leadership role secured",
+    criteria: [
+      "Stretch assignment formally agreed or SME leadership equivalent documented",
+      "Roadmap template used in at least one real planning context",
+      "OKR framework reviewed by at least one senior colleague",
+    ],
+    targetHrs: 20,
+    checkpoint: null,
+  },
+  {
+    m: 15, title: "Consolidation & VC Pitch Deck",
+    phase: "Phase 4: Positioning for Head of AI",
+    techSummary: "Consolidation month: revisit and deepen weakest technical areas identified across months 1–14. No new topics.",
+    stratSummary: "Complete VC-ready pitch deck for SME AI services. This demonstrates board-level strategic communication — directly relevant to Head of AI interviews.",
+    resources: [
+      { name: "Y Combinator Pitch Deck Advice", platform: "ext", url: "https://www.ycombinator.com/library/2a-a-guide-to-seed-fundraising", hrs: 1 },
+      { name: "Sequoia Pitch Deck Template", platform: "ext", url: "https://www.sequoiacap.com/article/writing-a-business-plan/", hrs: 1 },
+      { name: "Revisit weakest DataCamp / Coursera modules from months 1–14", platform: "dc", url: "https://app.datacamp.com", hrs: 6 },
+    ],
+    actions: [
+      "Self-assess: which technical areas are weakest? Score each phase 1–5. Focus consolidation on lowest scores.",
+      "Complete VC-ready pitch deck for SME AI restaurant reservation service",
+      "Get pitch deck reviewed by at least one person outside your team (entrepreneur, investor, mentor)",
+      "Update portfolio with month 13–14 work",
+    ],
+    deliverable: "VC-ready pitch deck (complete, reviewed, shareable) + technical consolidation on 2 identified weak areas",
+    criteria: [
+      "Pitch deck reviewed and iterated with external feedback",
+      "Two weakest technical areas improved (re-assessed against original score)",
+      "Portfolio updated to month 14",
+    ],
+    targetHrs: 20,
+    checkpoint: null,
+  },
+  {
+    m: 16, title: "Frontier Awareness & External Output 3",
+    phase: "Phase 4: Positioning for Head of AI",
+    techSummary: "Build personal AI intelligence system: weekly model release tracking, benchmark monitoring, capability synthesis. Stay current without overwhelm.",
+    stratSummary: "Deliver third external output at higher profile — panel, report contribution, or essay in respected outlet. Build public intellectual presence.",
+    resources: [
+      { name: "The Batch Newsletter (DeepLearning.AI)", platform: "ext", url: "https://www.deeplearning.ai/the-batch/", hrs: 1 },
+      { name: "Hugging Face Papers (daily)", platform: "ext", url: "https://huggingface.co/papers", hrs: 1 },
+      { name: "State of AI Report (Nathan Benaich)", platform: "ext", url: "https://www.stateof.ai", hrs: 2 },
+      { name: "AI Snake Oil (Princeton — Arvind Narayanan)", platform: "ext", url: "https://www.aisnakeoil.com", hrs: 2 },
+    ],
+    actions: [
+      "Set up personal AI intelligence system: RSS feeds, newsletters, synthesis habit (weekly 30-min review)",
+      "Pitch and deliver third external output: panel discussion, report contribution, or essay",
+      "Target higher-profile venue than months 9 and 12 — industry conference, policy journal, or respected publication",
+      "Explicitly position your psychology + regulatory + technical background as the distinctive angle",
+    ],
+    deliverable: "Personal AI intelligence system (documented, sustainable) + third external output delivered at higher-profile venue",
+    criteria: [
+      "Intelligence system runs independently — not reliant on ad hoc browsing",
+      "Third external output is at a higher-profile venue than the first two",
+      "Output explicitly references your distinctive background combination",
+    ],
+    targetHrs: 18,
+    checkpoint: null,
+  },
+  {
+    m: 17, title: "Interview Preparation",
+    phase: "Phase 4: Positioning for Head of AI",
+    techSummary: "Technical case studies, AI system design questions, whiteboard problems. Practice explaining complex systems to non-technical panels.",
+    stratSummary: "Strategic interview preparation: 'build an AI function from scratch', ethics dilemmas, stakeholder conflict scenarios. Use psychology background for self-awareness.",
+    resources:
+    [
+      { name: "Pramp — Free peer mock interviews", platform: "ext", url: "https://www.pramp.com", hrs: 4 },
+      { name: "System Design for ML (Chip Huyen)", platform: "ext", url: "https://huyenchip.com/ml-interviews-book/", hrs: 4 },
+      { name: "ML Interview Questions (Made With ML)", platform: "ext", url: "https://madewithml.com/courses/mlops/", hrs: 2 },
+    ],
+    actions: [
+      "Prepare 10 technical interview problems — solve and document each with working code",
+      "Prepare 10 strategic interview scenarios: build AI function, ethics dilemma, stakeholder conflict, budget constraint",
+      "Practice 'Tell me about yourself as a Head of AI' narrative — 3 minutes, coherent, distinctive",
+      "Do at least 2 mock interviews (Pramp or with a trusted colleague)",
+    ],
+    deliverable: "Technical interview bank (10 problems) + strategic interview bank (10 scenarios) + polished 3-minute narrative",
+    criteria: [
+      "Can deliver 3-minute narrative confidently without notes",
+      "Both interview banks documented and rehearsed",
+      "At least 2 mock interviews completed with feedback",
+    ],
+    targetHrs: 20,
+    checkpoint: null,
+  },
+  {
+    m: 18, title: "Portfolio Finalisation & Market Entry",
+    phase: "Phase 4: Positioning for Head of AI",
+    techSummary: "Finalise all technical projects: documented, reproducible, clearly explained for non-technical readers. Portfolio polished.",
+    stratSummary: "Active market engagement: begin applying to or exploring Head of AI opportunities. Portfolio, external presence, governance experience, and technical depth now tell a coherent story.",
+    resources: [
+      { name: "LinkedIn Profile Optimisation for Senior Roles", platform: "ext", url: "https://www.linkedin.com/business/talent/blog/talent-acquisition/linkedin-profile-tips", hrs: 1 },
+      { name: "Portfolio hosting (GitHub Pages or personal site)", platform: "doc", url: "https://pages.github.com", hrs: 2 },
+      { name: "Review all 18 months of notes and projects", platform: "ext", url: "https://github.com", hrs: 4 },
+    ],
+    actions: [
+      "Finalise Head of AI portfolio: all 6 sections complete, coherent narrative, shareable link",
+      "Polish GitHub portfolio repo: clear README, documented projects, reproducible code",
+      "Update LinkedIn to reflect Head of AI positioning (not Senior DS)",
+      "Begin active applications or internal promotion conversations",
+      "Write a personal reflection: what you built, what you learned, who you became",
+    ],
+    deliverable: "Complete Head of AI portfolio (live, shareable) + active job search initiated or internal promotion case made",
+    criteria: [
+      "Portfolio covers all 6 Head of AI competencies with concrete evidence",
+      "LinkedIn updated and consistent with portfolio positioning",
+      "At least 3 applications submitted or one internal promotion conversation started",
+    ],
+    targetHrs: 18,
+    checkpoint: "FINAL CHECKPOINT: Can you walk into a boardroom and set an AI strategy? Lead a team of data scientists? Govern AI risk in a regulated environment? Translate between technical and policy worlds? If yes to all four — you are ready. If not — identify the gap and address it before applying.",
+  },
+];
+
+// ══════════════════════════════════════════════════
+//  STORAGE — localStorage (persists per browser)
+// ══════════════════════════════════════════════════
+const STORE_KEY = 'headofai_tracker_v2';
+let state = {};
+
+async function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {
+    state = {};
+  }
+}
+
+async function saveState() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    showSaveIndicator();
+  } catch(e) {
+    console.warn('localStorage save failed:', e);
+  }
+}
+
+function getMonth(m) {
+  if (!state[m]) state[m] = { status: 'not-started', resources: {}, actions: {}, techHrs: 0, stratHrs: 0, projHrs: 0, notes: '' };
+  return state[m];
+}
+
+// ══════════════════════════════════════════════════
+//  BUILD NAV
+// ══════════════════════════════════════════════════
+function buildNav() {
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = '';
+
+  // Dashboard link
+  const dash = document.createElement('div');
+  dash.className = 'phase-group';
+  const dashItem = document.createElement('div');
+  dashItem.className = 'nav-item' + (currentView === 'dashboard' ? ' active' : '');
+  dashItem.innerHTML = `<span class="nav-month-num">—</span><span class="nav-month-label">Dashboard</span>`;
+  dashItem.onclick = () => showDashboard();
+  dash.appendChild(dashItem);
+  nav.appendChild(dash);
+
+  PHASES.forEach(phase => {
+    const group = document.createElement('div');
+    group.className = 'phase-group';
+    group.innerHTML = `<div class="phase-label">${phase.name}</div>`;
+
+    phase.months.forEach(mNum => {
+      const mData = MONTHS[mNum - 1];
+      const ms = getMonth(mNum);
+      const item = document.createElement('div');
+      item.className = 'nav-item' + (currentView === mNum ? ' active' : '');
+
+      const dotClass = ms.status === 'complete' ? 'done' : ms.status === 'in-progress' ? 'active-month' : '';
+
+      item.innerHTML = `
+        <span class="nav-month-num">${String(mNum).padStart(2,'0')}</span>
+        <span class="nav-month-label">${mData.title}</span>
+        <span class="nav-dot ${dotClass}"></span>
+      `;
+      item.onclick = () => showMonth(mNum);
+      group.appendChild(item);
+    });
+
+    nav.appendChild(group);
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  BUILD MONTH VIEWS
+// ══════════════════════════════════════════════════
+function tagHTML(platform) {
+  const map = { dc: ['DC','dc'], co: ['Coursera','co'], fa: ['Fast.ai','fa'], hf: ['HuggingFace','hf'], yt: ['YouTube','yt'], doc: ['Docs','doc'], book: ['Book','book'], ext: ['External','ext'] };
+  const [label, cls] = map[platform] || ['Link','ext'];
+  return `<span class="resource-tag ${cls}">${label}</span>`;
+}
+
+function buildMonthView(mData) {
+  const m = mData.m;
+  const div = document.createElement('div');
+  div.className = 'month-view';
+  div.id = `month-${m}`;
+
+  div.innerHTML = `
+    <div class="month-header">
+      <div class="month-title-block">
+        <div class="month-eyebrow">Month ${m} of 18</div>
+        <div class="month-title">${mData.title}</div>
+        <span class="month-phase">${mData.phase}</span>
+      </div>
+      <div class="month-status-block">
+        <select class="status-select not-started" id="status-${m}" onchange="setStatus(${m}, this.value)">
+          <option value="not-started">Not started</option>
+          <option value="in-progress">In progress</option>
+          <option value="complete">Complete</option>
+        </select>
+        <span class="save-indicator" id="save-${m}">✓ Saved</span>
+      </div>
+    </div>
+
+    ${mData.checkpoint ? `
+    <div class="checkpoint-banner">
+      <div class="checkpoint-icon">⚑</div>
+      <div>
+        <div class="checkpoint-title">Checkpoint</div>
+        <div class="checkpoint-text">${mData.checkpoint}</div>
+      </div>
+    </div>` : ''}
+
+    <div class="card-grid">
+      <!-- TECHNICAL TRACK -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon tech">🔬</div>
+          <div class="card-title">Track 1 — Technical</div>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5">${mData.techSummary}</p>
+        <div class="resource-list" id="res-${m}">
+          ${mData.resources.map((r, i) => `
+          <div class="resource-item">
+            <div class="resource-check" id="rc-${m}-${i}" onclick="toggleResource(${m},${i})"></div>
+            <div class="resource-body">
+              <div class="resource-name">${r.name}</div>
+              <div class="resource-meta">
+                ${tagHTML(r.platform)}
+                <span class="resource-hrs">~${r.hrs}h</span>
+              </div>
+              <a class="resource-link" href="${r.url}" target="_blank">↗ Open resource</a>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- STRATEGIC TRACK -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon strat">🎯</div>
+          <div class="card-title">Track 2 — Strategic</div>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5">${mData.stratSummary}</p>
+        <div class="action-list" id="act-${m}">
+          ${mData.actions.map((a, i) => `
+          <div class="action-item">
+            <div class="action-check" id="ac-${m}-${i}" onclick="toggleAction(${m},${i})"></div>
+            <div class="action-text" id="at-${m}-${i}">${a}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- DELIVERABLE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon deliverable">📦</div>
+          <div class="card-title">Key Deliverable</div>
+        </div>
+        <div class="deliverable-box">
+          <div class="deliverable-label">This month you produce</div>
+          <div class="deliverable-text">${mData.deliverable}</div>
+        </div>
+        <div class="section-title" style="margin-bottom:10px">Success criteria</div>
+        <div class="criteria-list">
+          ${mData.criteria.map(c => `<div class="criteria-item">${c}</div>`).join('')}
+        </div>
+      </div>
+
+      <!-- TIME TRACKER -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon time">⏱</div>
+          <div class="card-title">Time Tracker</div>
+        </div>
+        <div class="time-grid">
+          <div class="time-box">
+            <div class="time-box-label">Technical hrs</div>
+            <input class="time-input" type="number" min="0" id="th-${m}" value="0" onchange="updateTime(${m})">
+            <div class="time-unit">hours</div>
+          </div>
+          <div class="time-box">
+            <div class="time-box-label">Strategic hrs</div>
+            <input class="time-input" type="number" min="0" id="sh-${m}" value="0" onchange="updateTime(${m})">
+            <div class="time-unit">hours</div>
+          </div>
+          <div class="time-box">
+            <div class="time-box-label">Project hrs</div>
+            <input class="time-input" type="number" min="0" id="ph-${m}" value="0" onchange="updateTime(${m})">
+            <div class="time-unit">hours</div>
+          </div>
+        </div>
+        <div class="time-bar-wrap">
+          <div class="time-bar-label">
+            <span>Progress vs target (~${mData.targetHrs}h)</span>
+            <span id="time-pct-${m}">0%</span>
+          </div>
+          <div class="time-bar-outer-sm">
+            <div class="time-bar-inner-sm" id="time-bar-${m}" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTES (full width) -->
+      <div class="card full">
+        <div class="card-header">
+          <div class="card-icon notes">📝</div>
+          <div class="card-title">Reflections & Notes</div>
+        </div>
+        <textarea class="notes-textarea" id="notes-${m}" placeholder="What worked? What didn't? What do you want to carry into next month? Lessons, observations, links..." onchange="updateNotes(${m})"></textarea>
+      </div>
+    </div>
+
+    <div class="month-nav">
+      <button class="nav-btn" onclick="showMonth(${m-1})" ${m === 1 ? 'disabled' : ''}>← Month ${m-1}</button>
+      <button class="nav-btn" onclick="showDashboard()">Dashboard</button>
+      <button class="nav-btn" onclick="showMonth(${m+1})" ${m === 18 ? 'disabled' : ''}>Month ${m+1} →</button>
+    </div>
+  `;
+
+  return div;
+}
+
+// ══════════════════════════════════════════════════
+//  VIEW MANAGEMENT
+// ══════════════════════════════════════════════════
+let currentView = 'dashboard';
+
+function showDashboard() {
+  currentView = 'dashboard';
+  document.getElementById('dashboard').classList.add('visible');
+  document.querySelectorAll('.month-view').forEach(v => v.classList.remove('visible'));
+  buildNav();
+  updateDashboard();
+}
+
+function showMonth(m) {
+  if (m < 1 || m > 18) return;
+  currentView = m;
+  document.getElementById('dashboard').classList.remove('visible');
+  document.querySelectorAll('.month-view').forEach(v => v.classList.remove('visible'));
+  document.getElementById(`month-${m}`).classList.add('visible');
+  buildNav();
+  syncMonthUI(m);
+  window.scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════════════════
+//  SYNC UI FROM STATE
+// ══════════════════════════════════════════════════
+function syncMonthUI(m) {
+  const ms = getMonth(m);
+  const mData = MONTHS[m-1];
+
+  // Status
+  const sel = document.getElementById(`status-${m}`);
+  if (sel) { sel.value = ms.status; sel.className = `status-select ${ms.status}`; }
+
+  // Resources
+  mData.resources.forEach((_, i) => {
+    const el = document.getElementById(`rc-${m}-${i}`);
+    if (el) { el.className = 'resource-check' + (ms.resources[i] ? ' checked' : ''); }
+  });
+
+  // Actions
+  mData.actions.forEach((_, i) => {
+    const el = document.getElementById(`ac-${m}-${i}`);
+    const tel = document.getElementById(`at-${m}-${i}`);
+    if (el) { el.className = 'action-check' + (ms.actions[i] ? ' checked' : ''); }
+    if (tel) { tel.className = 'action-text' + (ms.actions[i] ? ' done' : ''); }
+  });
+
+  // Time
+  const th = document.getElementById(`th-${m}`);
+  const sh = document.getElementById(`sh-${m}`);
+  const ph = document.getElementById(`ph-${m}`);
+  if (th) th.value = ms.techHrs || 0;
+  if (sh) sh.value = ms.stratHrs || 0;
+  if (ph) ph.value = ms.projHrs || 0;
+  updateTimeBar(m);
+
+  // Notes
+  const nb = document.getElementById(`notes-${m}`);
+  if (nb) nb.value = ms.notes || '';
+}
+
+function updateTimeBar(m) {
+  const ms = getMonth(m);
+  const mData = MONTHS[m-1];
+  const total = (ms.techHrs||0) + (ms.stratHrs||0) + (ms.projHrs||0);
+  const pct = Math.min(100, Math.round(total / mData.targetHrs * 100));
+  const bar = document.getElementById(`time-bar-${m}`);
+  const pctEl = document.getElementById(`time-pct-${m}`);
+  if (bar) bar.style.width = pct + '%';
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+// ══════════════════════════════════════════════════
+//  ACTIONS
+// ══════════════════════════════════════════════════
+function setStatus(m, val) {
+  getMonth(m).status = val;
+  const sel = document.getElementById(`status-${m}`);
+  if (sel) sel.className = `status-select ${val}`;
+  saveState();
+  buildNav();
+  updateDashboard();
+}
+
+function toggleResource(m, i) {
+  const ms = getMonth(m);
+  ms.resources[i] = !ms.resources[i];
+  const el = document.getElementById(`rc-${m}-${i}`);
+  if (el) el.className = 'resource-check' + (ms.resources[i] ? ' checked' : '');
+  saveState();
+  updateDashboard();
+}
+
+function toggleAction(m, i) {
+  const ms = getMonth(m);
+  ms.actions[i] = !ms.actions[i];
+  const el = document.getElementById(`ac-${m}-${i}`);
+  const tel = document.getElementById(`at-${m}-${i}`);
+  if (el) el.className = 'action-check' + (ms.actions[i] ? ' checked' : '');
+  if (tel) tel.className = 'action-text' + (ms.actions[i] ? ' done' : '');
+  saveState();
+  updateDashboard();
+}
+
+function updateTime(m) {
+  const ms = getMonth(m);
+  ms.techHrs = parseFloat(document.getElementById(`th-${m}`)?.value) || 0;
+  ms.stratHrs = parseFloat(document.getElementById(`sh-${m}`)?.value) || 0;
+  ms.projHrs = parseFloat(document.getElementById(`ph-${m}`)?.value) || 0;
+  updateTimeBar(m);
+  saveState();
+  updateDashboard();
+}
+
+function updateNotes(m) {
+  getMonth(m).notes = document.getElementById(`notes-${m}`)?.value || '';
+  saveState();
+}
+
+let saveTimer;
+function showSaveIndicator() {
+  const toast = document.getElementById('save-toast');
+  if (toast) {
+    toast.style.opacity = '1';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+  }
+  // also show per-month indicator if on a month view
+  if (currentView !== 'dashboard') {
+    const ind = document.getElementById(`save-${currentView}`);
+    if (ind) {
+      ind.classList.add('show');
+      setTimeout(() => ind.classList.remove('show'), 2000);
+    }
+  }
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `headofai-progress-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      state = JSON.parse(e.target.result);
+      await saveState();
+      // re-sync current view
+      if (currentView === 'dashboard') updateDashboard();
+      else syncMonthUI(currentView);
+      buildNav();
+      updateDashboard();
+      alert('Progress imported successfully.');
+    } catch(err) {
+      alert('Import failed — file may be corrupted.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetData() {
+  if (!confirm('This will wipe all your progress. Are you sure?')) return;
+  state = {};
+  localStorage.removeItem(STORE_KEY);
+  buildNav();
+  updateDashboard();
+  if (currentView !== 'dashboard') syncMonthUI(currentView);
+}
+
+// ══════════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════════
+function updateDashboard() {
+  // Date
+  const now = new Date();
+  document.getElementById('dash-date').textContent = now.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + ' · Start February 2026';
+
+  // Stats
+  let totalComplete = 0, totalResources = 0, totalActions = 0, totalHrs = 0;
+  MONTHS.forEach(md => {
+    const ms = getMonth(md.m);
+    if (ms.status === 'complete') totalComplete++;
+    md.resources.forEach((_, i) => { if (ms.resources[i]) totalResources++; });
+    md.actions.forEach((_, i) => { if (ms.actions[i]) totalActions++; });
+    totalHrs += (ms.techHrs||0) + (ms.stratHrs||0) + (ms.projHrs||0);
+  });
+
+  document.getElementById('stat-months').textContent = totalComplete;
+  document.getElementById('stat-resources').textContent = totalResources;
+  document.getElementById('stat-actions').textContent = totalActions;
+  document.getElementById('stat-hrs').textContent = Math.round(totalHrs);
+
+  // Overall
+  const pct = Math.round(totalComplete / 18 * 100);
+  document.getElementById('overall-pct').textContent = pct + '%';
+  document.getElementById('overall-bar').style.width = pct + '%';
+
+  // Phase bars
+  const phaseBars = document.getElementById('phase-bars');
+  phaseBars.innerHTML = '';
+  PHASES.forEach(phase => {
+    const complete = phase.months.filter(m => getMonth(m).status === 'complete').length;
+    const phasePct = Math.round(complete / phase.months.length * 100);
+    phaseBars.innerHTML += `
+      <div class="phase-row">
+        <div class="phase-name">${phase.name}</div>
+        <div class="phase-bar-outer">
+          <div class="phase-bar-inner" style="width:${phasePct}%;background:${phase.color}"></div>
+        </div>
+        <div class="phase-pct">${phasePct}%</div>
+      </div>
+    `;
+  });
+
+  // Current month preview
+  const current = document.getElementById('current-month-preview');
+  const currentM = MONTHS.find(md => getMonth(md.m).status !== 'complete') || MONTHS[17];
+  const cms = getMonth(currentM.m);
+  const resTotal = currentM.resources.length;
+  const resDone = currentM.resources.filter((_, i) => cms.resources[i]).length;
+  const actTotal = currentM.actions.length;
+  const actDone = currentM.actions.filter((_, i) => cms.actions[i]).length;
+
+  current.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:2px">${currentM.phase}</div>
+        <div style="font-size:18px;font-weight:700;color:var(--navy)">Month ${currentM.m}: ${currentM.title}</div>
+      </div>
+      <button class="nav-btn" onclick="showMonth(${currentM.m})" style="white-space:nowrap">Open →</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="time-box">
+        <div class="time-box-label">Resources</div>
+        <div style="font-size:20px;font-weight:700;color:var(--tech)">${resDone}/${resTotal}</div>
+      </div>
+      <div class="time-box">
+        <div class="time-box-label">Actions</div>
+        <div style="font-size:20px;font-weight:700;color:var(--strat)">${actDone}/${actTotal}</div>
+      </div>
+      <div class="time-box">
+        <div class="time-box-label">Status</div>
+        <div style="font-size:13px;font-weight:600;color:var(--navy);margin-top:4px;text-transform:capitalize">${cms.status.replace('-',' ')}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+(async function init() {
+  await loadState();
+
+  // Build all month views
+  const container = document.getElementById('month-views');
+  MONTHS.forEach(mData => {
+    container.appendChild(buildMonthView(mData));
+  });
+
+  buildNav();
+  updateDashboard();
+})();
+</script>
+</body>
+</html>
